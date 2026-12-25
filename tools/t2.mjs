@@ -1,0 +1,6 @@
+import {B,page,step,shot} from './t.mjs';import fs from 'fs';import {Game,gen,route,levFree} from '../src/game.js';
+const levPath=P=>{const s0=[...P.lev0,0,0];const q=[[s0,[]]],seen={[s0]:1};while(q.length){const [l,p]=q.shift();const r=route(l);if(r.ok&&!P.block.some(b=>r.s.includes(b)))return p;for(let i=0;i<5;i++){if(levFree(l,i))continue;const n=[...l];n[i]^=1;if(!seen[n]){seen[n]=1;q.push([n,[...p,i]])}}}};
+const seed=+(process.argv[2]||77),upto=+(process.argv[3]||6);const b=await B(),p=await page(b,'?nodraw&q=1&dry');await p.evaluate(s=>{app.enter(new (app.game?.constructor||Object)())||0},0).catch(()=>{});
+await p.evaluate(s=>{const M=Math.random;Math.random=()=>(s-1)/1e9+1e-12;app.solo();Math.random=M;},seed);console.log('seed',await p.evaluate(()=>app.S.seed));await p.addScriptTag({content:fs.readFileSync('tools/bot.js','utf8')});await p.evaluate(l=>{bot.lev=l},levPath(gen(await p.evaluate(()=>app.S.seed))));
+for(let i=1;i<=upto;i++){const t=Date.now();const r=await p.evaluate(i=>{bot['a'+i]();const b=bot.bad;bot.bad=[];return [bot.cells.length,b]},i);console.log('a'+i,Date.now()-t,'ms',JSON.stringify(r));await p.evaluate(()=>app.ui.close());await p.evaluate(()=>{app.save()});fs.writeFileSync('out/save'+i+'.json',await p.evaluate(()=>localStorage.getItem('lasttrain.save')));}
+await b.close();

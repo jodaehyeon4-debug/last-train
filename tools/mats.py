@@ -1,0 +1,19 @@
+# 재질표: tex(없으면 단색), s(무늬 한 장의 크기 m), c(색 곱/단색), r(거칠기 곱), m(금속), g=1 이면 무늬를 회색으로 만들어 c로 칠함, n(요철 세기)
+M={
+'floor':('floor_tiles_06',2.6,(1.0,.93,.84),.55,0,0,.5),'floor2':('interior_tiles',2.4,(.9,.82,.72),.7,0,0,.6),'dark':('granite_tile',2.0,(.13,.135,.15),.5,0,1,.5),
+'trav':('marble_01',3.2,(1.0,.93,.84),.95,0,0,.9),'stone':('white_plaster_02',2.5,(1.0,.93,.82),.8,0,0,.5),'plaster':('painted_plaster_wall',4,(1.0,.9,.76),1,0,0,.5),'coffer':('painted_plaster_wall',4,(.30,.42,.50),1,0,1,.5),
+'navy':('granite_tile',2,(.06,.09,.17),.45,0,1,.4),'plasterg':('white_plaster_02',4,(.62,.66,.58),1,0,1,.6),
+'parquet':('herringbone_parquet',1.9,(.86,.80,.74),1.25,0,0,.8),'wtile':('long_white_tiles',1.5,(.95,.93,.86),.8,0,0,.8),'planksd':('weathered_planks',3,(.62,.52,.44),1,0,0,1),'planks':('weathered_planks',2.6,(1.0,.9,.8),1,0,0,1),
+'timber':('wood_table_001',1.6,(1.6,1.8,1.9),1,0,0,1),'wood':('rosewood_veneer1',1.6,(1.05,1.25,1.35),.8,0,0,.8),'woodd':('wood_table_001',1.3,(1.35,1.6,1.75),.75,0,0,.8),'panel':('wooden_panels',1.5,(1.6,1.95,2.1),.85,0,0,1),'oak':('oak_veneer_01',1.3,(.9,.76,.62),1,0,0,.8),'floorw':('wood_floor_worn',2.8,(.46,.52,.58),1.15,0,0,1),
+'lacq':(None,1,(.018,.016,.016),.16,0,0,0),'ivory':(None,1,(.85,.8,.68),.35,0,0,0),
+'brass':('hangar_concrete_floor',1.2,(.95,.68,.30),.6,.72,1,.15),'gold':('hangar_concrete_floor',1,(1.0,.74,.34),.5,.7,1,.1),'copper':('hangar_concrete_floor',1,(.95,.52,.34),.55,.72,1,.1),'copperg':('metal_plate_02',2,(.26,.42,.37),1,0,1,.6),
+'steel':('metal_plate_02',1.6,(.62,.63,.65),.65,.7,1,.3),'rail':('metal_plate_02',1.6,(.6,.58,.55),.5,.75,1,.3),'rust':('rust_coarse_01',1.5,(.9,.75,.65),1,0,0,1),'pipe':('rust_coarse_01',1.2,(1.0,.78,.6),.85,.4,0,1),
+'iron':('green_metal_rust',2,(.12,.165,.155),.8,0,1,.8),'irong':('green_metal_rust',1.8,(.15,.29,.23),.75,0,1,.8),'black':('metal_plate_02',1.8,(.06,.062,.068),.7,0,1,.6),'tread':('metal_plate',1.2,(.34,.35,.37),.8,.45,1,1),'treadd':('metal_plate',1.2,(.26,.26,.27),.85,.4,1,1),
+'red':('green_metal_rust',1.5,(.50,.05,.035),.7,0,1,.5),'yellow':('green_metal_rust',1.5,(.75,.5,.07),.8,0,1,.5),'blue':('green_metal_rust',1.5,(.05,.17,.42),.7,0,1,.5),'wheelr':('green_metal_rust',1.5,(.33,.045,.03),.8,0,1,.6),
+'locog':('blue_metal_plate',2.4,(.035,.115,.085),.42,0,1,.35),'coachb':('blue_metal_plate',2.6,(.028,.06,.135),.38,0,1,.3),'coachc':('blue_metal_plate',2.6,(.72,.62,.44),.45,0,1,.25),'roofg':('corrugated_iron_02',2,(.2,.21,.22),1,0,1,.6),
+'brick':('church_bricks_03',3.2,(.95,.82,.74),1,0,0,1),'brickd':('red_brick',2.8,(.85,.74,.68),1,0,0,1),'plat':('granite_tile_04',2.4,(1.0,.95,.9),.85,0,0,1),'tact':('granite_tile_04',1.2,(.72,.5,.13),.85,0,1,1),'ballast':('gravel_stones',1.6,(1.5,1.35,1.2),1,0,0,1.6),'cobble':('floor_pattern_02',3,(.9,.84,.78),.85,0,0,1),'coal':('gravel_stones',.7,(.05,.05,.055),.55,0,1,2),
+'sleeper':('weathered_planks',2,(.55,.42,.34),1,0,0,1),'roof':('corrugated_iron_02',3,(.5,.55,.52),1,0,0,1),'panelg':('wood_table_001',1.6,(.16,.27,.23),.9,0,1,.7),
+'leather':('brown_leather',.7,(2.1,1.7,1.45),.9,0,0,1),'redl':('brown_leather',.7,(.38,.07,.05),.8,0,1,1),'navyc':('brown_leather',.7,(.05,.09,.17),.9,0,1,1),'canvas':('velour_velvet',.5,(.62,.53,.38),1,0,1,1),'canvas2':('velour_velvet',.5,(.36,.36,.26),1,0,1,1),'velvet':('velour_velvet',.8,(.36,.035,.05),1,0,1,1),'trim':(None,1,(.12,.07,.04),.6,0,0,0),
+'enamel':(None,1,(.045,.16,.13),.3,0,0,0),'cream':(None,1,(.85,.8,.68),.45,0,0,0),'paper':('white_plaster_02',.6,(.92,.84,.66),1,0,1,.4),'leaf':(None,1,(.05,.15,.04),.6,0,0,0),'night':(None,1,(.02,.03,.05),.12,0,0,0),'grass':('velour_velvet',1.4,(.09,.13,.07),1,0,1,1),
+}
+GL={'glass','lampglass','frost','vglass','winglow'}

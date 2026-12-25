@@ -1,0 +1,33 @@
+# 막차
+
+지도에 없는 기차역 '하현역'을 돌아다니며 막차를 떠나보내는 방탈출. 혼자서도, 여덟 명까지 함께도 할 수 있습니다. 설치 없이 브라우저에서 열립니다.
+
+- 대합실 48×26×19 m, 승강장 100 m, 기관차고 지름 48 m. 사람끼리 부딪히지 않습니다.
+- 퍼즐 12개. 안내판, 짐, 편지, 선로, 눈금, 종소리는 판마다 새로 섞입니다.
+- 막히면 수첩(Tab)에서 단계별 힌트를 보거나 문제를 건너뛸 수 있습니다.
+- 방을 만든 기기가 계산하고 나머지는 직접 연결합니다(WebRTC, PeerJS). 방장이 나가면 다른 사람이 이어받습니다.
+
+## 고치기
+
+`docs/`가 웹에 올라가는 완성본입니다. 원본은 `src/`(놀이), `static/`(화면), `tools/`(모형과 빛 굽기, 시험)입니다.
+
+```
+npm install
+node build.mjs            # dist/ 만들기
+node tools/serve.mjs      # http://localhost:8123
+node tools/sim.mjs        # 규칙 시험 3,000판
+node tools/t2.mjs 77      # 브라우저에서 봇이 걸어 다니며 풀기
+node tools/mp.mjs         # 세 명 접속 시험(peer 필요)
+```
+
+역 모형은 블렌더 파이썬(`bpy`)으로 만듭니다: `tools/get.py`(재질 받기), `tools/mats.py`, `tools/run.py bake.py`, `tools/lm.py`.
+
+주소 뒤에 `?q=0`(가볍게)부터 `?q=2`(좋게)까지 붙여 화질을 바꿀 수 있습니다.
+
+## 재료
+
+- 재질 사진: [Poly Haven](https://polyhaven.com) CC0
+- 사람 모형과 움직임: [Quaternius](https://quaternius.com) CC0
+- 글꼴: 고운바탕, 송명, Noto Sans KR (SIL OFL 1.1)
+- three.js, PeerJS (MIT)
+- 역, 기관차, 퍼즐, 이야기, 음악, 소리는 새로 만들었습니다. 나오는 역과 사람은 모두 지어낸 것입니다.

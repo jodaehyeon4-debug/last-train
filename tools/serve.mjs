@@ -1,0 +1,3 @@
+import http from 'http';import fs from 'fs';import path from 'path';
+const R=path.resolve(process.argv[2]||'dist'),T={html:'text/html;charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',bin:'application/octet-stream',woff2:'font/woff2',mp3:'audio/mpeg',jpg:'image/jpeg',png:'image/png'};
+http.createServer((q,s)=>{let f=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';if(!f.startsWith(R)||!fs.existsSync(f)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(f).pipe(s)}).listen(+process.argv[3]||8123);

@@ -1,0 +1,9 @@
+node_modules
+dist
+tex
+out/*.npy
+out/*.npz
+out/uv
+out/*.jpg
+out/save*.json
+__pycache__

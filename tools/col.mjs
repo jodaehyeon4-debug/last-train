@@ -1,0 +1,3 @@
+// node tools/col.mjs x z y : 그 자리를 막는 상자
+import fs from 'fs';import zlib from 'zlib';import {Phys} from '../src/phys.js';const b=zlib.gunzipSync(fs.readFileSync('out/world.bin'));const H=JSON.parse(b.subarray(4,4+b.readUInt32LE(0)));const ph=new Phys(H.col);
+for(const a of process.argv.slice(2)){const [x,z,y=0]=a.split(',').map(Number);console.log(a,'ground',ph.ground(x,z,y),'push',ph.push(x,z,y));for(const c of ph.near(x,z)){const s={near:[c],st:0};const q=Object.create(Phys.prototype);q.near=()=>[c];const [px,pz]=q.push(x,z,y);if(Math.hypot(px-x,pz-z)>.01)console.log('   ',JSON.stringify(c))}}

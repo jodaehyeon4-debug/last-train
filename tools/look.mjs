@@ -1,0 +1,4 @@
+// node tools/look.mjs save번호 "x,y,z;yaw(도),pit" ...  저장한 때로 돌아가 그 자리에서 찍기
+import {B,page,step} from './t.mjs';import fs from 'fs';const [,,n,...v]=process.argv;const b=await B(),p=await page(b,'?nodraw&q=1');const sv=fs.readFileSync(`out/save${n}.json`,'utf8');
+await p.evaluate(s=>{localStorage.setItem('lasttrain.save',s);app.resume()},sv);await step(p,.3);await p.evaluate(()=>{app.ui.fadeE.style.display='none';});await step(p,4);let i=0;for(const s of v){const [a,q]=s.split(';'),[x,y,z]=a.split(',').map(Number),[w,t=0]=(q||'0').split(',').map(Number);await p.evaluate(([x,y,z,w,t])=>{app.pos.set(x,y,z);app.y=y;app.yaw=w*Math.PI/180;app.pit=t*Math.PI/180;app.vel.set(0,0,0);const r=app.g.render;app.g.render=()=>{};app.frame(.05);app.pit=t*Math.PI/180;app.g.render=r;app.frame(.016)},[x,y,z,w,t]);await p.screenshot({path:`out/k${i++}.jpg`,type:'jpeg',quality:86});}
+await b.close();

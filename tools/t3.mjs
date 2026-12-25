@@ -1,0 +1,4 @@
+import {B,page} from './t.mjs';import fs from 'fs';const b=await B(),p=await page(b,'?nodraw&q=1&dry');await p.evaluate(()=>app.solo());await p.addScriptTag({content:fs.readFileSync('tools/bot.js','utf8')});
+console.log(await p.evaluate(()=>{bot.a1();app.ui.close();const o=[];o.push(JSON.stringify(app.pos),bot.flood());const c=bot.cells;const f=(k,g)=>g(...c.map(x=>x[k]));let a=[1e9,1e9,1e9],z=[-1e9,-1e9,-1e9];for(const x of c)for(let i=0;i<3;i++){a[i]=Math.min(a[i],x[i]);z[i]=Math.max(z[i],x[i])}o.push(a.join(),z.join());const l=app.pl.loco.position;o.push(JSON.stringify(l),JSON.stringify(app.pl.locoPose()),app.S.lt,app.S.loco,JSON.stringify(app.W.H.rc),app.pl.trainX,app.ph.dy.d&&'door', JSON.stringify(bot.bad));
+// 지도
+let s='';for(let zz=0;zz<27;zz+=.75){for(let x=-55;x<-15;x+=.5){s+=c.some(q=>Math.abs(q[0]-x)<.13&&Math.abs(q[2]-zz)<.13)?'.':'#'}s+='\n'}return o.join('\n')+'\n'+s}));await b.close();
