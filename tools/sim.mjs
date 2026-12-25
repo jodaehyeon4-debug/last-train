@@ -11,7 +11,7 @@ for(let seed=1;seed<=3000;seed++){const g=new Game(seed,an),P=g.P,S=()=>g.S;g.jo
  for(let i=0;i<4;i++)while(g.S.val[i]!=P.valSol[i])A('val',{i,d:P.valSol[i]-g.S.val[i]});while(g.S.coal<g.need()){A('coal');A('stoke')}A('ignite');chk(g.S.fire,'fire');
  const tgt=a=>{let n=0;const nr=x=>((x+180)%360+360)%360-180;while(n++<4000){const e=nr(a-g.S.tab);if(Math.abs(e)<.6&&Math.abs(g.tw)<.2)break;if(Math.abs(e)>Math.abs(g.tw)*.42+.5)A('push',{d:e});else delete g.push.a;g.tick(.05)}A('tlock')};
  tgt(-60);chk(g.S.lock,'lock');A('drive');T(8);chk(g.S.loco=='table','table');A('tlock');tgt(0);A('drive');T(27);chk(g.S.loco=='plat','plat '+g.S.loco);
- for(const i of P.mel)A('bell',{i});chk(g.S.bellok,'bell');A('take',{k:'crank'});A('fit');while(DEST[g.S.dest]!='그믐')A('dest',{d:1});T(2);chk(g.S.destok,'dest');A('take',{k:'can'});A('slotmail');chk(g.S.permit,'permit');chk(g.open()[0]=='board','board');A('board');chk(g.S.end,'end');
+ for(const i of P.mel)A('bell',{i});chk(g.S.bellok,'bell');A('take',{k:'crank'});A('fit');while(DEST[g.S.dest]!='그믐')A('dest',{d:1});T(2);chk(g.S.destok,'dest');A('take',{k:'can'});A('slotmail');chk(g.S.permit,'permit');chk(g.open()[0]=='board','board');A('board');chk(!g.S.end,'voice');T(18);A('board');chk(g.S.end,'end');
  // 건너뛰기만으로도 끝나는지
  if(seed<200){const k=new Game(seed,an);k.join('a','a',0,0);let n=0;while(n++<40){const o=k.open()[0];if(o=='board')break;k.act('a',{t:'solve',q:o});for(let i=0;i<600;i++)k.tick(.05)}k.act('a',{t:'board',p:[0,0,0]});chk(k.S.end,'skip')}}
 console.log('bad',bad,'지렛대 최소 수',steps);
