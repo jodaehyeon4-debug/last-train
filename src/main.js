@@ -10,6 +10,7 @@ import { ZN, DONE, VOICE, DOCS, letterDoc } from './text.js';
 import { Host, Client, canNet, newCode } from './net.js';
 import { Avatar, loadAv } from './avatar.js';
 import { Fx } from './fx.js';
+import { Tut } from './tut.js';
 import * as A from './audio.js';
 import { simple } from './signs.js';
 const V3 = T.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), qs = new URLSearchParams(location.search);
@@ -35,15 +36,17 @@ class App {
   // ---- 시작과 끝
   async toTitle() { this.mode = 'title'; this.code = ''; this.game = null; const g = new Game(7, this.W.H.an); const S = g.S; S.power = 1; S.lamp = 63; S.el = 99; S.pt = 1; S.time = 1433; S.pl = {}; this.P = g.P; this.begin(S); const sv = LS.get('save'); this.ui.title(sv?.S && !sv.S.end ? sv : null); }
   begin(S) { this.S = S; this.P = gen(S.seed); const p = this.pl; p.me = this.me; p.trainX = p.trainZ = p.tmo = null; p.dark = 0; p.zk = null; p.gph = 0; p.sw_ = {}; p.capd = S.power; p.ld = null; for (const k in this.others) this.rmAv(k); p.build(S); this.eye = new V3(0, 2, 8); this.vis('hall', 1); p.first = true; p.frame(.016, this.t || 0, this.eye); p.first = false; if (S.power) Z.hall.k.value.y = Z.hall.em.value = 1; this.g.capture(this.W); this.g.capture(this.W); this.cine = null; }
+  tutorial() { this.enter((this.tut = new Tut(this)).g); this.tut.build(); this.pl.refresh(this.S); }
   solo() { this.enter(new Game(1 + Math.floor(Math.random() * 1e9), this.W.H.an)); }
   resume() { const s = LS.get('save'); const g = Game.from(s.S, this.W.H.an); for (const k in g.S.hold) g.drop(k, [0, 0, 8], 0); g.S.pl = {}; g.S.board = {}; this.enter(g, s.p); }
   enter(g, at) { this.mode = 'solo'; this.game = g; this.me = '1'; const S = g.S; S.host = '1'; S.pn ||= 1; S.tk = { [this.tok]: '1' }; g.join('1', this.pref.n || '나', this.pref.c, this.pref.a); this.start(S, at); }
   start(S, at) {
-    A.init(); this.applyPref(); const u = this.ui; u.fade(1, S.el < 5 ? '밤 11시 53분.\n막차를 기다리다 잠이 들었다.' : '', 0); this.begin(S); const n = +this.me - 1, a = n * 2.4; at ? this.pos.set(...at) : this.pos.set(Math.sin(a) * Math.min(1, n) * 1.4, 0, 8.5 + Math.cos(a) * Math.min(1, n) * 1.2); this.y = this.pos.y; this.yaw = at?.[3] ?? PI; this.pit = 0; this.vel.set(0, 0, 0); this.vy = 0; u.start(); u.goal(this.openQ()); this.zn = ''; this.photos = []; this.lastEv = 0; A.mood.v = S.gate ? 2 : S.power ? 1 : 0; this.relock(); if (this.mode != 'client') this.save(); setTimeout(() => { u.fade(0, '', 1800); if (S.el < 9) setTimeout(() => u.say('불이 모두 꺼져 있다. 정면 매표소 앞에 무언가 놓여 있다.', 6500), 2600); }, S.el < 5 ? 3000 : 500);
+    A.init(); this.applyPref(); const u = this.ui; u.fade(1, S.tut ? '튜토리얼' : S.el < 5 ? '밤 11시 53분.\n막차를 기다리다 잠이 들었다.' : '', 0); this.begin(S); const n = +this.me - 1, a = n * 2.4; at ? this.pos.set(...at) : this.pos.set(Math.sin(a) * Math.min(1, n) * 1.4, 0, 8.5 + Math.cos(a) * Math.min(1, n) * 1.2); this.y = this.pos.y; this.yaw = at?.[3] ?? PI; this.pit = 0; this.vel.set(0, 0, 0); this.vy = 0; u.start(); u.goal(this.openQ()); this.zn = ''; this.photos = []; this.lastEv = 0; A.mood.v = S.gate ? 2 : S.power ? 1 : 0; this.relock(); if (this.mode != 'client') this.save(); setTimeout(() => { u.fade(0, '', 1800); if (S.el < 9) setTimeout(() => u.say('불이 모두 꺼져 있다. 정면 매표소 앞에 무언가 놓여 있다.', 6500), 2600); }, S.el < 5 ? 3000 : 500);
   }
-  save() { if (this.game && this.mode != 'title' && !this.S.end) LS.set('save', { S: this.S, p: [this.pos.x, this.pos.y, this.pos.z, this.yaw] }); }
-  quit() { this.save(); this.hostN?.close(); this.cliN?.close(); this.hostN = this.cliN = null; this.rec = 0; A.engine(0); A.mood.v = 0; for (const k in this.others) this.rmAv(k); this.unlock(); this.ui.chatting && this.ui.chat(false); this.ui.b.classList.remove('cine'); this.ui.fade(0); this.me = '1'; this.toTitle(); }
-  openQ() { const g = Object.create(Game.prototype); g.S = this.S; return g.open(); }
+  tutTo(k) { this.quit(); if (k != 'quit2') setTimeout(() => this[k](), 50); }
+  save() { if (this.tut) return; if (this.game && this.mode != 'title' && !this.S.end) LS.set('save', { S: this.S, p: [this.pos.x, this.pos.y, this.pos.z, this.yaw] }); }
+  quit() { this.save(); this.tut?.end(); this.tut = null; this.hostN?.close(); this.cliN?.close(); this.hostN = this.cliN = null; this.rec = 0; A.engine(0); A.mood.v = 0; for (const k in this.others) this.rmAv(k); this.unlock(); this.ui.chatting && this.ui.chat(false); this.ui.b.classList.remove('cine'); this.ui.fade(0); this.me = '1'; this.toTitle(); }
+  openQ() { if (this.tut) return []; const g = Object.create(Game.prototype); g.S = this.S; return g.open(); }
   // ---- 방
   host() { this.ui.busy(1); this.ui.msg('방을 여는 중이에요.'); this.mkHost(newCode(), c => { this.solo(); this.code = c; this.mode = 'host'; if (!this.pref.n) this.S.pl['1'].n = '방장'; }, m => { this.ui.busy(0); this.ui.msg(m); }); }
   openRoom() { this.mkHost(newCode(), c => { this.code = c; this.mode = 'host'; if (!this.pref.n) this.S.pl[this.me].n = '방장'; this.ui.say('방을 열었다. 방 번호는 ' + c, 6000); }, m => this.ui.say(m)); }
@@ -107,7 +110,7 @@ class App {
   look(x, y) { if (this.ui.open || this.ui.chatting || this.cine || this.S.board?.[this.me]) return; const k = this.pref.sens * .0021 * this.pref.fov / 76; this.yaw -= x * k; this.pit = cl(this.pit - y * k * (this.pref.inv ? -1 : 1), -1.5, 1.5); }
   unlock() { this.ulT = performance.now(); this.keys = {}; this.release(); if (document.pointerLockElement) document.exitPointerLock(); }
   relock() { if (touch || this.mode == 'title' || this.cine || this.noLk || this.ui.open) return; try { const p = this.g.r.domElement.requestPointerLock(); p?.catch?.(e => { if (/sandbox|not supported|permission/i.test(e.message) || e.name == 'NotSupportedError') this.noLk = 1; }); } catch { this.noLk = 1; } if (!('requestPointerLock' in this.g.r.domElement)) this.noLk = 1; }
-  press(n) { const i = this.cur; this.dn = n; if (!i) return; if (i.rep) { this.rep = { i, d: n == 2 ? -1 : 1, t: 0, n: 0 }; return; } if (n == 1) { if (i.doc) { const d = i.doc; if (DOCS[d]) this.act({ t: 'note', n: d }); this.ui.doc(d); A.sfx('paper'); return; } const ui = i.ui?.(); if (ui == 'code') return this.ui.code(c => { this.act({ t: 'code', c }); setTimeout(() => this.S.door && this.ui.close(), 250); }); if (ui == 'piano') return this.ui.piano(k => this.send({ k: 'key', n: k })); } const a = n == 2 ? i.a2 : i.a; const v = typeof a == 'function' ? a() : a; if (v) this.act(v); }
+  press(n) { const i = this.cur; this.dn = n; if (!i) return; if (i.rep) { this.rep = { i, d: n == 2 ? -1 : 1, t: 0, n: 0 }; return; } if (n == 1) { if (i.doc) { const d = i.doc; if (DOCS[d] || this.tut) this.act({ t: 'note', n: d }); this.ui.doc(d); A.sfx('paper'); return; } const ui = i.ui?.(); if (ui == 'code') return this.tut ? this.ui.code(c => this.tut.code(c)) : this.ui.code(c => { this.act({ t: 'code', c }); setTimeout(() => this.S.door && this.ui.close(), 250); }); if (ui == 'piano') return this.ui.piano(k => this.send({ k: 'key', n: k })); } const a = n == 2 ? i.a2 : i.a; const v = typeof a == 'function' ? a() : a; if (v) this.act(v); }
   release() { this.dn = 0; this.rep = null; }
   repeat(dt) { const r = this.rep; if (!r) return; if (this.cur != r.i) { this.rep = null; return; } r.t -= dt; r.n += dt; if (r.t > 0) return; r.t = .1; if (r.i.rep == 'turn') { this.act({ t: 'turn', d: r.d * (r.n < .5 ? 1 : r.n < 1.3 ? 3 : r.n < 2.6 ? 7 : 15) }); if (r.n < .12) r.t = .32; A.sfx('tick'); } else { const rc = this.W.H.rc, x = this.pos.x - rc[0], z = this.pos.z - rc[1], f = [-Math.sin(this.yaw), -Math.cos(this.yaw)]; this.act({ t: 'push', d: (-z * f[0] + x * f[1] >= 0 ? 1 : -1) * r.d }); } }
   ping() { const c = this.g.cam, d = new V3(0, 0, -1).applyQuaternion(c.quaternion), p = c.position.clone(); let n = 0; for (; n < 240; n++) { p.addScaledVector(d, .2); if (p.y < this.ph.ground(p.x, p.z, p.y + 1) || this.ph.blocked([p.x, p.y, p.z], [p.x + .01, p.y, p.z], 0) || this.solidAt(p)) break; } this.send({ k: 'ping', p: p.toArray().map(x => +x.toFixed(2)) }); }
@@ -165,7 +168,7 @@ class App {
     this.pl.frame(dt, this.t, this.eye); if (this.pl.recap && !this.cine) { this.pl.recap = 0; this.g.capture(this.W, ['hall']); this.vis(z, 1); }
     if (this.teleT != null) { const i = Math.floor((this.t - this.teleT) / .64); if (i != this.teleI) { this.teleI = i; this.pl.tele.redraw(i > 6 ? -1 : i); if (i > 6) this.teleT = null; } }
     this.people(dt); this.lights(); if (!ti) { this.pick(); if (!this.cine) { u.goal(this.openQ()); u.who(this.code, S.pl, this.me); const i = this.cur; u.ask(!this.lk && !this.noLk && !touch && !u.open && !u.chatting); u.prompt(i?.l?.(), typeof i?.l2 == 'function' ? i.l2() : i?.l2); const h = S.hold[this.me]; u.held(h ? HN[h.slice(0, 3)] : ''); } }
-    this.fx.frame(dt, this.t, this); this.labels(); const p = c.position; A.listen([p.x, p.y, p.z], ti || this.cine ? c.rotation.y : this.yaw); const lv = this.pl.lv || 0, lp = this.pl.lp; A.engine(lp && lv > .3 && !ti, lp, 1.5 + Math.min(9, lv * 1.1));
+    this.tut?.frame(dt); this.fx.frame(dt, this.t, this); this.labels(); const p = c.position; A.listen([p.x, p.y, p.z], ti || this.cine ? c.rotation.y : this.yaw); const lv = this.pl.lv || 0, lp = this.pl.lp; A.engine(lp && lv > .3 && !ti, lp, 1.5 + Math.min(9, lv * 1.1));
     if (!qs.has('dry')) { this.g.render(this.W, this.fx.scene); if (this.photo) { this.photo = 0; this.shoot(); } }
   }
   // ---- 막차가 떠난 뒤

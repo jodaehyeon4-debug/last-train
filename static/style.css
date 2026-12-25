@@ -68,3 +68,10 @@ kbd{font:700 13px/1 var(--g);display:inline-grid;place-items:center;min-width:25
 @media(max-height:560px){#title h1{font-size:62px}#title .sub{margin:8px 0 14px;font-size:15.5px}.goal span{display:none}#title .in{padding-top:16px;padding-bottom:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 .ask{position:absolute;left:50%;top:38%;transform:translateX(-50%);padding:10px 20px;background:rgba(6,10,18,.8);border-radius:4px;white-space:nowrap}
+.coach{position:absolute;left:50%;top:20px;transform:translateX(-50%);width:min(560px,92vw);padding:13px 20px 15px;background:rgba(9,14,25,.88);border:1px solid var(--line);border-radius:6px;animation:up .3s}.coach .cn{display:flex;justify-content:space-between;align-items:baseline}.coach b{font:400 23px/1.3 var(--d);color:#ffe9b4}.coach span{color:var(--dim);font-size:14px}.coach p{margin:5px 0 11px;font-size:16.5px;line-height:1.7}.coach p kbd{margin:0 3px;vertical-align:2px}.coach .more{color:#ffd58a;font-size:15px}.coach .bar{height:3px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}.coach .bar i{display:block;height:100%;background:var(--brass);transition:width .5s}.coach.ok{border-color:var(--brass)}
+.tut .goal,.tut .keys,.tut .zn{display:none}.modal .coach,.modal .way{visibility:hidden}.way{font-size:16px;color:#ffd976}
+.tch .coach{top:72px;width:min(430px,48vw);padding:9px 14px 11px}.tch .coach b{font-size:18px}.tch .coach p{font-size:14px;line-height:1.55;margin:3px 0 8px}
+@media(max-height:740px){#title .in{padding-top:18px;padding-bottom:18px}#title h1{font-size:clamp(56px,11vh,80px)}#title .sub{font-size:16px;margin:10px 0 14px}.me{margin-bottom:11px}.acts .b,.join input,.join .b{min-height:46px;height:46px}.foot{margin-top:10px}.msg{margin-top:4px;min-height:22px}}
+.modal #ui:not(:has(.code)) .say{visibility:hidden}#ui:has(.code) .say{z-index:30;bottom:7%}
+.tch .coach{left:14px;top:12px;transform:none;animation:none;width:min(430px,calc(100vw - 330px));min-width:250px}
+@media(max-height:480px){#ui:has(.code) .say{bottom:2px;font-size:13px;padding:3px 12px}}
