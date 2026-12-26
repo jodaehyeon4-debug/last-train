@@ -5,6 +5,7 @@
 - 대합실 48×26×19 m, 승강장 100 m, 기관차고 지름 48 m. 사람끼리 부딪히지 않습니다.
 - 퍼즐 12개. 안내판, 짐, 편지, 선로, 눈금, 종소리는 판마다 새로 섞입니다.
 - 처음이라면 첫 화면의 튜토리얼(11단계, 3분쯤)에서 조작을 직접 해 보며 익힙니다.
+- 의자에서 잠든 손님 여섯 명의 잠꼬대를 듣고 잃어버린 물건을 찾아 주면 손님이 깨어나 함께 막차를 탑니다. 하지 않아도 끝까지 갈 수 있습니다.
 - 막히면 수첩(Tab)에서 단계별 힌트를 보거나 문제를 건너뛸 수 있습니다.
 - 방을 만든 기기가 계산하고 나머지는 직접 연결합니다(WebRTC, PeerJS). 방장이 나가면 다른 사람이 이어받습니다.
 
@@ -19,6 +20,8 @@ node tools/serve.mjs      # http://localhost:8123
 node tools/sim.mjs        # 규칙 시험 3,000판
 node tools/t2.mjs 77      # 브라우저에서 봇이 걸어 다니며 풀기
 node tools/tut.mjs         # 튜토리얼 끝까지 해 보기
+node tools/pas.mjs         # 잠든 손님 여섯을 깨우고 승강장으로 나오는지
+python3 tools/music/waltz.py   # 음악 다섯 곡 다시 굽기 (fluidsynth, ffmpeg, FluidR3 GM)
 node tools/mp.mjs         # 세 명 접속 시험(peer 필요)
 ```
 
@@ -29,6 +32,7 @@ node tools/mp.mjs         # 세 명 접속 시험(peer 필요)
 ## 재료
 
 - 재질 사진: [Poly Haven](https://polyhaven.com) CC0
+- 음악에 쓴 악기 소리: FluidR3 GM (Frank Wen 외) MIT
 - 사람 모형과 움직임: [Quaternius](https://quaternius.com) CC0
 - 글꼴: 고운바탕, 송명, Noto Sans KR (SIL OFL 1.1)
 - three.js, PeerJS (MIT)

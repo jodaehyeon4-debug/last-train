@@ -4,12 +4,15 @@ import { Z, zoneAt, sampleAmb, mkMat, G as GU } from './world.js';
 import * as S_ from './signs.js';
 import { STN, DEST, gen, gauges, YARD, BELLSZ, BAGH, AXSOL, DIAG } from './game.js';
 import { MOON } from './gfx.js';
+import { Pas } from './pas.js';
+import { PASN, LOSTN } from './text.js';
+import { PASP, LOSTP } from './game.js';
 const { sign, put, simple, F, moon, paper } = S_; const V3 = T.Vector3, PI = Math.PI, RY = -.85;
 export const COACH = [-8, 8.6, 25.2], LX = -22.05;
 export const BOARDP = [1.35, 1.1, -12.9], DESTP = [8.6, 2.42, -12.86];
 const lerp = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ez = t => t * t * (3 - 2 * t);
 export class Play {
-  constructor(gfx, W, phys) { this.g = gfx; this.W = W; this.ph = phys; this.an = W.H.an; this.A = {}; this.t = 0; this.dirty = new Set; this.moved = Object.keys(W.dyn); this.fx = []; this.extra = new T.Scene; this.sg = []; this.items = {}; }
+  constructor(gfx, W, phys) { this.g = gfx; this.W = W; this.ph = phys; this.an = W.H.an; this.A = {}; this.t = 0; this.dirty = new Set; this.moved = Object.keys(W.dyn); this.fx = []; this.extra = new T.Scene; this.sg = []; this.items = {}; this.pas = new Pas(W, phys); }
   build(S) {
     const W = this.W, D = W.dyn, an = this.an, P = this.P = gen(S.seed), sc = W.dscene; this.sg.forEach(s => s.parent?.remove(s)); this.sg = []; this.S = S; this.A = {};
     const add = (s, par) => { (par || sc).add(s); this.sg.push(s); return s; }; this.addS = add;
@@ -51,6 +54,7 @@ export class Play {
     const it = this.items = {}; for (let i = 0; i < 6; i++) it['bag' + i] = D['bag' + i]; for (const k of 'LSM') it['gear' + k] = D['gear' + k]; it.w2 = add(sign(.3, .2, 520, (x, w, h) => { paper(x, w, h, '#ead9b4', '#c9ab78'); x.font = `700 .024px ${F.s}`; x.fillStyle = '#2d2415'; x.textAlign = 'left'; x.textBaseline = 'middle'; ['하현역장', '한기주 앞'].forEach((t, i) => x.fillText(t, .03, .08 + i * .045)); }, { zone: 'mail' })); it.w2.position.set(-33.35, .985, 25.32); it.w2.rotation.set(-PI / 2, 0, .35 + PI); it.can = D.canister; it.coal = D.shovelcoal; it.crank = add(this.mkCrank());
     P.let.forEach((l, i) => { it['let' + i] = add(sign(.36, .24, 520, (x, w, h) => { paper(x, w, h, ['#efe4c8', '#e5d9c0', '#dfe2d6', '#f0dfc9', '#e6dccb'][i], '#d0bf98'); x.fillStyle = '#a3382b'; x.fillRect(w - .065, .015, .05, .06); moon(x, w - .04, .045, .015, i, '#fff', '#a3382b'); l[1].split('\n').forEach((t, k) => { x.font = `700 .024px ${F.s}`; x.fillStyle = '#2d2415'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(t, .025, .09 + k * .043); }); }, { zone: 'mail' })); });
     this.stand([10.8, 0, -56], 0, simple(.78, .62, 400, '#7d6228', [['전차대 쓰는 법', .16, .07, '#fff0c2', 'd'], ['하나, 선로를 기관차 앞에 맞춘다.', .36, .036, '#fff0c2'], ['둘, 붉은 잠금대를 당겨 잠근다.', .5, .036, '#fff0c2'], ['셋, 기관차를 전차대 위로 몬다.', .64, .036, '#fff0c2'], ['넷, 앞머리를 서쪽 문으로 돌려 잠근다.', .78, .036, '#fff0c2']], { zone: 'round', bd: '#d9b768' }), add);
+    this.pas.clear(); this.pas.build(S, o => add(o)); this.pas.items.forEach((g, i) => it['los' + i] = g);
     this.setInt(); this.last = {}; this.first = true; this.refresh(S); this.first = false;
   }
   // 바닥에 세우는 안내판
@@ -89,6 +93,8 @@ export class Play {
     add('dest', DESTP, { r: 1.1, d: 4.2, on: () => !g().destok, l: () => g().crank == 2 ? '행선지 넘기기' : held() == 'crank' ? '손잡이 끼우기' : '행선지 표시 (돌릴 손잡이가 없다)', l2: () => g().crank == 2 ? '거꾸로' : '', a: () => g().crank == 2 ? { t: 'dest', d: 1 } : held() == 'crank' ? { t: 'fit' } : null, a2: () => g().crank == 2 ? { t: 'dest', d: -1 } : null });
     add('destset', [DESTP[0], 1.7, DESTP[2]], { r: .3, d: 4.2, on: () => g().crank == 2 && !g().destok, l: () => '이 행선지로 정하기', a: { t: 'destset' } }); add('can', () => this.canPos(), { r: .3, on: () => g().fire && g().can != 2 && !H('can'), l: () => '우편 통 꺼내기', a: { t: 'take', k: 'can' } }); add('mailslot', [30, 1.25, -4.5], { r: .55, on: () => !g().permit, l: () => held() == 'can' ? '역장에게 편지 전하기' : '역장실 (안에 누가 있다)', a: () => held() == 'can' ? { t: 'slotmail' } : null });
     add('board', BOARDP, { r: .9, d: 3.8, on: () => g().loco == 'plat', l: () => g().board[this.me] ? '내리기' : '막차 타기', a: { t: 'board' } }); add('piano', an.piano.p, { r: .7, d: 2.6, l: () => '피아노 치기', ui: () => 'piano' });
+    if (g().pas && !g().tut) { for (let i = 0; i < 6; i++) add('pas' + i, () => { const q = this.pas.P[i]?.av.root.position, u = this.pas.P[i]?.up; return u ? [q.x, q.y + 1.3, q.z] : [PASP[i][0], .95, PASP[i][2]]; }, { r: .5, d: 3, l: () => g().pas[i] ? PASN[i] + ' 이야기 듣기' : held().startsWith('los') ? `${PASN[i]}에게 ${LOSTN[held()[3]]} 건네기` : PASN[i] + ' 잠꼬대 듣기', doc: () => g().pas[i] ? 'y' + i : held().startsWith('los') ? '' : 'z' + i, a: () => held().startsWith('los') && !g().pas[i] ? { t: 'give', i } : null });
+      for (let i = 0; i < 8; i++) add('los' + i, () => { const l = g().lost[i].p || LOSTP[i]; return [l[0], l[1] + .1, l[2]]; }, { r: .32, on: () => !g().pas[i] && !H('los' + i), l: () => LOSTN[i] + ' 집기', a: { t: 'take', k: 'los' + i } }); }
     // 읽을거리
     const doc = (n, p, l, r = .35, d = 3.2) => add('doc' + n, p, { r, d, l: () => l, doc: n }); doc('log', [-8, 1.1, 24.95], '근무 일지 읽기', .5); doc('claim', [an.claim.p[0], 1.35, 7.1], '보관증 읽기'); doc('rule', [0, 6.05, 33], '황동판 읽기', .4); doc('memo', an.memo1.p, '쪽지 읽기'); doc('rules', an.rules.p, '신호 규정 읽기'); doc('code', an.poster2.p, '알림 읽기', 1.0); doc('map', an.map.p, '노선도 가까이 보기', 2.4, 6);
     add('docw1', [-48.3, .4, 24.4], { r: .5, on: () => g().cage, l: () => '이안의 가방 열어 보기', doc: 'w1' }); doc('turn', [10.8, 1.42, -55.95], '전차대 안내 읽기', .45); add('docw2', () => [-33.35, 1.0, 25.32], { r: .22, on: () => g().lett, l: () => '틈에서 떨어진 편지 읽기', doc: 'w2' }); add('docplq', lp(-2.85, 1.83, 1.36), { r: .3, on: () => g().loco == 'stall', l: () => '기관차 명판 읽기', doc: 'plq' }); add('docplq2', lp(-2.85, 1.83, -1.36), { r: .3, on: () => g().loco == 'stall', l: () => '기관차 명판 읽기', doc: 'plq' });
@@ -132,6 +138,7 @@ export class Play {
     for (const k of 'LSM') { const g = S.gear[k], o = I['gear' + k], p = this.gearPos(k); if (g.at.startsWith('ax')) { o.visible = true; o.position.set(...p); } else if (g.at == 'case') place('gear' + k, o, [0, 1.2 + .3 * pw + .03 * Math.sin(t), 18], [PI / 2 - .5, t * .2, 0]); else if (g.at == 'cage') place('gear' + k, o, [-53.6, 1.05, 21.5], [-.14, PI / 2, .3]); else if (g.at == 'dead') place('gear' + k, o, [-31.2, 1.3, 25.0], [PI / 2, 0, .3], !!S.lett); else place('gear' + k, o, [p[0], (g.p ? g.p[1] : 0) + .08, p[2]], [PI / 2, 0, 0], g.at == 'floor'); }
     S.let.forEach((l, i) => { const p = this.letPos(i), o = I['let' + i]; if (l.s >= 0) place('let' + i, o, [p[0], p[1] - .08, p[2] + .02], [-.25, PI, .06]); else place('let' + i, o, [p[0], p[1] + .015, p[2]], [-PI / 2, .3 * (i - 2), 0]); });
     place('can', I.can, S.can == 9 ? [17.28, 1.05, -1.45] : this.canPos(), [0, 0, S.can?.p ? PI / 2 : 0], !!S.can && S.can != 2 && S.can != 1); { const p = this.crankPos(); place('crank', I.crank, p, S.crank == 2 ? [0, 0, -this.destv * 2 * PI] : [PI / 2, .4, 0], !!S.crank && S.crank != 1); } I.coal.visible = false;
+    this.pas.frame(dt, S, eye, this.trainX != null);
     // 종 흔들림
     for (let i = 0; i < 5; i++) { const s = this.sw_?.[i]; D['bell' + i].rotation.x = s ? Math.sin((t - s) * 7) * .45 * Math.exp(-(t - s) * 1.1) : 0; }
     // 빛 갱신: 돌아가며

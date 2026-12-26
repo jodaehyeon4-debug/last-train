@@ -3,6 +3,7 @@ const b=zlib.gunzipSync(fs.readFileSync('out/world.bin'));const H=JSON.parse(b.s
 export function levPath(P){const s0=[...P.lev0,0,0];const q=[[s0,[]]],seen={[s0]:1};while(q.length){const [l,p]=q.shift();const r=route(l);if(r.ok&&!P.block.some(b=>r.s.includes(b)))return p;for(let i=0;i<5;i++){if(levFree(l,i))continue;const n=[...l];n[i]^=1;if(!seen[n]){seen[n]=1;q.push([n,[...p,i]])}}}}
 for(let seed=1;seed<=3000;seed++){const g=new Game(seed,an),P=g.P,S=()=>g.S;g.join('a','a',0,0);const A=(t,o={})=>g.act('a',{t,p:[0,0,0],...o});const T=s=>{for(let i=0;i<s*20;i++)g.tick(.05)};
  const chk=(c,m)=>{if(!c){bad++;if(bad<20)console.log(seed,m,JSON.stringify(g.S).slice(0,400))}};
+ for(let i=0;i<6;i++){A('take',{k:'los'+(i?i:6)});A('give',{i:0});if(i==0){chk(!g.S.pas[0]&&g.S.hold.a=='los6','다른 물건');A('take',{k:'los0'})}A('give',{i});chk(g.S.pas[i]&&!g.S.hold.a,'손님'+i);A('take',{k:'los'+i});chk(!g.S.hold.a,'준 물건');}{A('take',{k:'los7'});A('drop',{p:[1,0,2]});chk(g.S.lost[7].p[0]==1,'내려놓기');const o=JSON.parse(JSON.stringify(g.S));delete o.pas;delete o.lost;chk(Game.from(o,an).S.lost.length==8,'옛 저장')}
  chk(g.open()[0]=='lights','o');for(const i of P.lampSol)A('sw',{i});A('main');chk(g.S.power,'power');A('code',{c:P.code});chk(g.S.door,'door');
  for(const i of P.bagSol){A('take',{k:'bag'+i});A('drop',{p:[-39.5,.1,8.5]})}chk(g.S.cage,'cage');
  P.let.forEach((l,i)=>{A('take',{k:'let'+i});A('slot',{i:l[0]})});A('sortbell');chk(g.S.lett,'lett');

@@ -12,6 +12,7 @@ await h.evaluate(()=>{const g=app.game;g.skip('lights');g.skip('code')});await n
 const meb=await Promise.all(P.map(p=>p.evaluate(()=>app.me)));L('번호',meb.join());{const k=meb.map(Number);const r=P.slice(1).sort((a,b)=>k[P.indexOf(a)]-k[P.indexOf(b)]);P.splice(1,9,...r)}await h.context().close();L('방장 나감');
 await P[1].waitForFunction(()=>app.mode=='host',null,{timeout:25000}).catch(async()=>L('실패',await Promise.all(P.slice(1).map(p=>p.evaluate(()=>[app.mode,app.rec,app.S.host,app.me,document.querySelector('.say').textContent])))));L('이어받음',await P[1].evaluate(()=>app.code));await Promise.all(P.slice(2).map(p=>p.waitForFunction(()=>app.mode=='client'&&!app.rec&&app.cliN,null,{timeout:40000})));L('다시 들어옴');await same(P.slice(1),'이어받은 뒤');L('번호',(await Promise.all(P.slice(1).map(p=>p.evaluate(()=>app.me)))).join());
 await P[2].evaluate(()=>app.act({t:'take',k:'bag2'}));await same(P.slice(1),'다시 만지기');L('든 것',await P[2].evaluate(()=>JSON.stringify([app.S.hold,Object.values(app.S.pl).map(p=>p.n+p.on)])));
+await P[2].evaluate(()=>{app.act({t:'take',k:'los1'});app.act({t:'give',i:1})});await same(P.slice(1),'손님 깨우기');L('깬 손님',await P[1].evaluate(()=>JSON.stringify([app.S.pas,app.S.notes,document.querySelector('.say').textContent])));
 // 손님이 새로 고침 뒤 다시
 await P[2].reload();await P[2].waitForFunction('window.ready');await P[2].evaluate(c=>app.join(c),code);await P[2].waitForFunction(()=>app.mode=='client',null,{timeout:15000});await same(P.slice(1),'새로 고친 손님');L('번호',await P[2].evaluate(()=>app.me));
 await b.close();ps.kill();process.exit();

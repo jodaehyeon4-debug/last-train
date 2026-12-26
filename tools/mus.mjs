@@ -1,0 +1,4 @@
+// 음악 파일이 실제로 풀리고 장면마다 바뀌는지
+import {B,page} from './t.mjs';const b=await B(),p=await page(b,'?nodraw&q=0');await p.mouse.click(5,5);await p.waitForTimeout(300);
+const r=await p.evaluate(async()=>{const c=new OfflineAudioContext(2,1,44100),o=[];for(const[n,L]of Object.entries({dark:75.7895,hall:77.1429,platform:83.4783,letter:77.8378,ending:96})){const d=await c.decodeAudioData(await(await fetch('assets/m/'+n+'.mp3')).arrayBuffer()),x=d.getChannelData(0),r=d.sampleRate,a=Math.round(.1*r),e=Math.round((.1+L)*r);let m=0;for(let i=0;i<400;i++)m=Math.max(m,Math.abs(x[a+i]-x[e+i]));o.push(n+' '+d.duration.toFixed(2)+'초 이음 차이 '+m.toFixed(4))}return o});console.log(r.join('\n'));
+await p.evaluate(()=>app.solo());for(const m of[0,1,2,4,3]){await p.evaluate(m=>{window.setMood(m)},m);await p.waitForTimeout(3600);console.log(m,await p.evaluate(()=>window.trackN()))}await b.close();
