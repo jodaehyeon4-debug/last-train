@@ -1,20 +1,39 @@
-// 함께하는 사람들의 모습
+// 사람: Microsoft Rocketbox(MIT) 모형. tools/people/conv.py가 만든 묶음을 읽는다
 import * as T from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mkMat, Z, zoneAt, sampleAmb } from './world.js';
-import { COL } from './ui.js';
-const L = {}; const NM = ['m1', 'm2', 'f1'];
-export const loadAv = () => Promise.all(NM.map(async n => { const g = await new GLTFLoader().loadAsync('assets/av/' + n + '.glb'); const b = new T.Box3().setFromObject(g.scene); g.k = 1.72 / (b.max.y - b.min.y); g.y = -b.min.y * g.k; L[n] = g; }));
-const HAIR = ['#2a1d14', '#1a1412', '#5a3a22', '#7b5a38', '#26211f', '#8a4a2a', '#3a2a40', '#4a3020'];
-const SKIN = ['#e3b08c', '#f0c7a4', '#d79a72', '#eebd98', '#c98a62', '#f2cfb0', '#e6b490', '#f0c4a6'];
-export class Avatar {
-  constructor(W, a, c, o = {}) {
-    this.W = W; const s = L[NM[a] || 'm1']; this.root = new T.Group; const m = this.m = clone(s.scene); m.scale.setScalar(s.k); m.position.y = s.y; m.rotation.y = 0; this.root.add(m); this.amb = [0, 1, 2, 3, 4, 5].map(() => new T.Color(.2, .2, .2)); this.mats = [];
-    m.traverse(q => { if (!q.isMesh) return; const f = mt => { const n = mt.name, t = new T.Color; const shirt = /shirt|suit|jacket|top|dress/i.test(n); if (shirt) t.set(o.coat || COL[c]).multiplyScalar(o.coat ? 1 : .8); else if (/hair|brow/i.test(n)) t.set(o.hair || HAIR[c]); else if (/skin/i.test(n)) t.set(o.skin || SKIN[c]); else t.copy(mt.color); const w = mkMat('_' + n, 'dy', 'hall', { amb: { value: this.amb } }); w.uniforms.tint.value.copy(t); w.uniforms.rough.value = /eye/i.test(n) ? .25 : /skin/i.test(n) ? .62 : .85; this.mats.push(w); return w; }; q.material = Array.isArray(q.material) ? q.material.map(f) : f(q.material); q.geometry.attributes.c0 ||= new T.BufferAttribute(new Uint8Array(q.geometry.attributes.position.count * 3).fill(255), 3, true); q.geometry.setAttribute('c0', q.geometry.attributes.c0); q.frustumCulled = false; });
-    this.mx = new T.AnimationMixer(m); this.an = {}; for (const c of s.animations) { this.an[c.name] = this.mx.clipAction(c); } this.cur = 'Idle'; this.an.Idle?.play(); this.sp = 0; this.zn = '';
-  }
-  anim(n) { if (n == this.cur || !this.an[n]) return; this.an[this.cur]?.fadeOut(.2); this.an[n].reset().fadeIn(.2).play(); this.cur = n; }
-  // 걷는 빠르기에 맞춰 발을 움직인다
-  update(dt, sp, clap) { this.sp += (sp - this.sp) * Math.min(1, dt * 9); const v = this.sp; this.anim(clap ? 'Clapping' : v > 4.4 ? 'Run' : v > .35 ? 'Walk' : 'Idle'); if (this.an.Walk) this.an.Walk.timeScale = v / 1.5; if (this.an.Run) this.an.Run.timeScale = v / 5; this.mx.update(dt); const p = this.root.position, z = zoneAt(p.x, p.y + 1, p.z); if (z != this.zn) { this.zn = z; for (const m of this.mats) for (const k of ['k', 'env', 'fog', 'envL', 'es']) m.uniforms[k] = Z[z][k]; } sampleAmb(this.W, z, p.x, p.y + 1, p.z, this.amb); }
+const V3 = T.Vector3, Qn = T.Quaternion, D = 'assets/p/';
+export const PLAYERS = ['m1', 'f1', 'm2', 'f2', 'm3', 'f3'];
+const FEM = { f1: 1, f2: 1, f3: 1, s0: 1, s1: 1, s3: 1, ian: 1 }, L = {}, TL = new T.TextureLoader(); let MV;
+async function bin(u) { const r = await fetch(u); if (!r.ok) throw Error(u); const raw = new Uint8Array(await r.arrayBuffer()), ab = raw[0] == 0x1f && raw[1] == 0x8b ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : raw.buffer, n = new DataView(ab).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))); return { H, at: (k, C) => new C(ab, 4 + n + H[k][0], H[k][1]) }; }
+const id = n => n.replace(/ /g, '');
+// 움직임 묶음
+const ARMS = ['LClavicle', 'LUpperArm', 'LForearm', 'LHand', 'RClavicle', 'RUpperArm', 'RForearm', 'RHand'];
+const ONCE = { Walk: 1, Run: 1 };
+async function moves() { const f = await bin(D + 'move.bin'); MV = { m: {}, f: {} }; for (const s of 'mf') for (const c of ['Idle', 'Clapping', 'Walk', 'Run', 'Sit', 'Look']) { const h = f.H[s + c], q = f.at(s + c + 'q', Int16Array), p = f.at(s + c + 'p', Float32Array), fq = f.at(s + c + 'f', Int16Array), n = h.n, t = Float32Array.from({ length: n }, (_, i) => i / h.fps), k = h.b.length, tr = []; h.b.forEach((b, j) => { const v = new Float32Array(n * 4); for (let i = 0; i < n; i++) for (let a = 0; a < 4; a++) v[i * 4 + a] = q[(i * k + j) * 4 + a] / 32767; tr.push(new T.QuaternionKeyframeTrack(id(b) + '.quaternion', t, v)); }); h.fb.forEach((b, j) => tr.push(new T.QuaternionKeyframeTrack(id(b) + '.quaternion', [0], [0, 1, 2, 3].map(a => fq[j * 4 + a] / 32767)))); const dx = (p[n * 3 - 3] - p[0]) / (n - 1), dz = (p[n * 3 - 1] - p[2]) / (n - 1), hp = new Float32Array(p); for (let i = 0; i < n; i++) if (ONCE[c]) { hp[i * 3] -= p[0] + dx * i; hp[i * 3 + 2] -= p[2] + dz * i; } MV[s][c] = { tr, t, p: hp, d: t[n - 1], v: ONCE[c] ? Math.abs(dz) * h.fps : 0 }; } MV.m.hip = MV.m.Idle.p[1]; MV.f.hip = MV.f.Idle.p[1]; }
+const tex = (n, s) => new Promise((ok, no) => TL.load(D + n + '.webp', t => { t.colorSpace = s ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = 4; ok(t); }, null, no));
+function person(n) {
+  return L[n] ||= (async () => {
+    MV ||= moves(); const f = await bin(D + n + '.bin'), has = k => f.H.g.some(x => x[0] == k), tx = await Promise.all([tex(n + '_body', 1), tex(n + '_head', 1), has('opacity') ? tex(n + '_opacity', 1) : 0, tex(n + '_body_n'), tex(n + '_head_n'), has('glasses') ? tex(n + '_glasses', 1) : 0]); await MV; const H = f.H, g = new T.BufferGeometry, A = (k, a, C, s, nm) => g.setAttribute(k, new T.BufferAttribute(f.at(a, C), s, nm));
+    A('position', 'pos', Uint16Array, 4, true); A('normal', 'nor', Int8Array, 4, true); A('uv', 'uv', Uint16Array, 2, true); A('skinIndex', 'si', Uint8Array, 4); A('skinWeight', 'sw', Uint8Array, 4, true); g.setAttribute('c0', new T.BufferAttribute(new Uint8Array(H.n * 4).fill(255), 4, true)); g.setIndex(new T.BufferAttribute(f.at('idx', Uint16Array), 1)); H.g.forEach(([, a, c], i) => g.addGroup(a, c, i)); g.boundingSphere = new T.Sphere(new V3(0, .9, 0), 1.3);
+    const b = f.at('bind', Float32Array), W = H.bn.map((_, i) => new T.Matrix4().compose(new V3(...b.subarray(i * 7, i * 7 + 3)), new Qn(...b.subarray(i * 7 + 3, i * 7 + 7)), new V3(1, 1, 1))), inv = W.map(m => m.clone().invert()), loc = W.map((m, i) => { const p = H.bp[i], l = p < 0 ? m : inv[p].clone().multiply(m), a = new V3, q = new Qn; l.decompose(a, q, new V3); return [a, q]; });
+    const s = FEM[n] ? MV.f : MV.m, k = b[7 + 1] / s.hip, clips = {}; for (const c in s) { const m = s[c]; if (!m.tr) continue; clips[c] = new T.AnimationClip(c, m.d, [...m.tr, new T.VectorKeyframeTrack('Root.position', m.t, m.p.map(x => x * k))]); clips[c].v = m.v * k; }
+    const hd = H.bn.indexOf('Head'), lid = new V3(0, -.0105, .0015).applyMatrix3(new T.Matrix3().setFromMatrix4(inv[hd])); const hold = {}; for (const t of clips.Clapping.tracks) { const n = t.name.split('.')[0]; if (ARMS.includes(n)) hold[n] = new Qn().fromArray(t.values, (t.values.length >> 3) * 4); } return { H, g, inv, loc, clips, tx, lid, hold, tall: H.lo[1] + H.ps[1] };
+  })();
 }
+export const preload = l => Promise.all(l.map(person));
+export class Avatar {
+  constructor(W, n) { this.W = W; this.n = n; this.root = new T.Group; this.amb = { value: [0, 1, 2, 3, 4, 5].map(() => new T.Color(.2, .2, .2)) }; this.mats = []; this.tall = 1.75; this.cur = 'Idle'; this.sp = 0; this.zn = ''; this.lid = 0; this.bt = 1 + Math.random() * 4; this.root.add(this.sh = shade(.62, .5, .62)); person(n).then(p => this.make(p)).catch(e => console.warn('사람 모형을 받지 못함', n, e)); }
+  make(p) {
+    const B = this.b = {}, bs = p.H.bn.map((n, i) => { const o = new T.Bone; o.name = id(n); o.position.copy(p.loc[i][0]); o.quaternion.copy(p.loc[i][1]); B[o.name] = o; return o; }); p.H.bp.forEach((k, i) => k >= 0 && bs[k].add(bs[i])); const [b, h, o, bn, hn, gl] = p.tx;
+    const M = { body: [b, bn, .84, .9], head: [h, hn, .55, .8], opacity: [o, null, .55, 0], glasses: [gl, null, .25, 0] }; const mats = p.H.g.map(([k]) => { const [a, nm, ro, ns] = M[k], m = mkMat('_p', 'dy', 'hall', { amb: this.amb, map: { value: a }, nmap: { value: nm || FLAT }, qo: { value: new V3(...p.H.lo) }, qs: { value: new V3(...p.H.ps) }, us: { value: new T.Vector2(...p.H.us) } }); m.defines.TEX = 1; m.uniforms.tint.value.setScalar(.92); m.uniforms.rough.value = ro; m.uniforms.nsc.value = ns; if (k == 'opacity' || k == 'glasses') { m.defines.CUT = 1; m.side = T.DoubleSide; } return m; }); this.mats = mats;
+    const m = this.m = new T.SkinnedMesh(p.g, mats), sk = new T.Skeleton(bs, p.inv); m.add(bs[0]); m.bind(sk, new T.Matrix4); m.frustumCulled = false; this.mx = new T.AnimationMixer(m); this.an = {}; for (const c in p.clips) { const a = this.an[c] = this.mx.clipAction(p.clips[c]); a.v = p.clips[c].v; if (!ONCE[c]) a.setLoop(T.LoopPingPong, Infinity); } this.tall = p.tall; this.lidv = p.lid; this.lids = ['LEyeBlinkTop', 'REyeBlinkTop'].filter(n => B[n]).map(n => [B[n], B[n].position.clone()]); this.hold = p.hold; this.zn = ''; const a = this.an[this.cur]; a.play(); a.time = Math.random() * a.getClip().duration; this.mx.update(0); this.root.add(m);
+  }
+  anim(n, f = .25) { if (n == this.cur) return; if (this.an) { this.an[this.cur]?.fadeOut(f); this.an[n].reset().fadeIn(f).play(); } this.cur = n; }
+  light() { const p = this.root.position, z = zoneAt(p.x, p.y + 1, p.z); if (z != this.zn) { this.zn = z; for (const m of this.mats) for (const k of ['k', 'env', 'fog', 'envL', 'es']) m.uniforms[k] = Z[z][k]; } sampleAmb(this.W, z, p.x, p.y + 1, p.z, this.amb.value); }
+  blink(dt, shut = 0) { if (!this.lids) return; this.bt -= dt; if (this.bt < -.14) this.bt = 2 + Math.random() * 4; const k = Math.max(shut, this.bt < 0 ? Math.sin(-this.bt / .14 * Math.PI) : 0); if (k == this.lid) return; this.lid = k; for (const [b, p] of this.lids) b.position.copy(p).add(this.lidv.clone().multiplyScalar(k)); }
+  // 걷는 빠르기에 맞춰 발을 움직인다
+  update(dt, sp, clap, carry) { this.sp += (sp - this.sp) * Math.min(1, dt * 9); const v = this.sp; this.anim(clap ? 'Clapping' : v > 4 ? 'Run' : v > .35 ? 'Walk' : 'Idle'); if (this.mx) { this.an.Walk.timeScale = v / this.an.Walk.v; this.an.Run.timeScale = v / this.an.Run.v; this.mx.update(dt); this.blink(dt); this.ck = Math.min(1, Math.max(0, (this.ck || 0) + (carry ? dt : -dt) * 5)); if (this.ck > 0) for (const n of ARMS) { const q = this.hold[n], b = this.b[n]; if (q && b) b.quaternion.slerp(q, this.ck); } } this.light(); }
+}
+const FLAT = new T.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); FLAT.needsUpdate = true;
+// 바닥에 닿는 그늘
+let SH; export function shade(w, h, o) { SH ||= (() => { const n = 64, d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x - 31.5, y - 31.5) / 31.5, a = Math.max(0, 1 - r); d[(y * n + x) * 4 + 3] = 255 * a * a * (3 - 2 * a); } const t = new T.DataTexture(d, n, n); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t; })(); const m = new T.Mesh(new T.PlaneGeometry(w * 2, h * 2), new T.MeshBasicMaterial({ map: SH, color: 0, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.rotation.x = -Math.PI / 2; m.position.y = .012; m.renderOrder = 1; return m; }

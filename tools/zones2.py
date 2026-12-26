@@ -490,12 +490,18 @@ def coach():
         for s in(-1,1):
             a,b=((-L/2,L/2) if s>0 else (L/2,-L/2))
             ops=[dict(u=u,w=ww,h=3.0,r=.12,n=6,v0=2.05) for u in us]+[dict(u=u,w=.6,h=2.95,v0=2.1) for u in(.75,L-.75)]
-            wall('coachb',a,s*z,b,s*z,1.12,1.95,.06,[]);wall('coachc',a,s*z,b,s*z,1.95,3.35,.06,ops,back='cream',reveal='wood')
+            wall('coachb',a,s*z,b,s*z,1.12,1.95,.06,[]);wall('coachc',a,s*z,b,s*z,1.95,3.35,.06,ops,back='none',reveal='woodd')
+            for p in ops:   # 창틀, 손잡이, 발판
+                q=archpts(p['u'],p['w'],p['h'],p.get('r',0),6,p['v0']);X=lambda u:a+(b-a)/L*u;tube('gold',[(X(u),v,s*(z+.006)) for u,v in q],.016,6,True)
+                if p['w']>1: box('woodd',X(p['u'])-ww/2,2.80,s*(z-.05),X(p['u'])+ww/2,2.835,s*(z-.02))
+                else:
+                    tube('gold',[(X(p['u'])-.2,1.78,s*(z+.045)),(X(p['u'])-.06,1.78,s*(z+.045))],.012,6)
+                    for y,o in((.32,.24),(.66,.12)): cbox('black',X(p['u']),y,s*(z-.06+o/2),.66,.03,.26,.006);[box('black',X(p['u'])+t*.32-.012,y,s*(z-.12),X(p['u'])+t*.32+.012,1.12,s*(z-.09)) for t in(-1,1)]
             for y,h,m in((1.93,.05,'gold'),(3.28,.05,'gold'),(1.2,.03,'gold')): box(m,-L/2,y,s*z,L/2,y+h,s*(z+.018))
             for u in(.35,1.15,L-.35,L-1.15): x=-L/2+u;tube('brass',[(x,1.5,s*(z+.06)),(x,2.6,s*(z+.06))],.016,6)
             for u in(.35,1.15,L-.35,L-1.15): x=-L/2+u;box('gold',x-.012,1.2,s*z,x+.012,3.28,s*(z+.012))
             box('wood',-L/2,1.12,s*(z-.08),L/2,1.95,s*(z-.06))
-        surf('roofg',lambda u,v:(-L/2-.15+(L+.3)*u,3.35+.55*math.sin(pi*v)**.8,1.5*math.cos(pi*v)),1,20,(16,4));surf('cream',lambda u,v:(-L/2+L*u,3.3+.5*math.sin(pi*v)**.8,1.42*math.cos(pi*v)),1,14,(16,4),flip=True)
+        surf('roofg',lambda u,v:(-L/2-.15+(L+.3)*u,3.35+.55*math.sin(pi*v)**.8,1.5*math.cos(pi*v)),1,20,(16,4))
         for x,fl in((-L/2,0),(L/2,1)):
             ys=[(1.5*math.cos(pi*i/20),3.35+.55*math.sin(pi*i/20)**.8) for i in range(21)];P=[(-z,1.12),(z,1.12)]+[(max(-z,min(z,p[0])),p[1]) for p in ys]
             poly('coachb',P,[[(-.45,1.15),(-.45,2.95),(.45,2.95),(.45,1.15)]],lambda u,v,x=x:(x,v,u),flip=not fl);poly('wood',P,[[(-.45,1.15),(-.45,2.95),(.45,2.95),(.45,1.15)]],lambda u,v,x=x,fl=fl:(x-(.05 if fl else -.05),v,u),flip=bool(fl))
@@ -503,22 +509,36 @@ def coach():
             for zz in(-.85,.85): cyl('black',x if s>0 else x-.3,1.0,zz,.09,.3,12,axis='x');cyl('steel',x+s*.3-(.04 if s<0 else 0),1.0,zz,.2,.04,20,axis='x')
             box('black',x,1.2,-.6,x+s*.28,3.0,-.5);box('black',x,1.2,.5,x+s*.28,3.0,.6);box('black',x,2.95,-.6,x+s*.28,3.1,.6)
         for x in(-5.5,-2,2,5.5): lathe('black',x,3.85,0,[(.16,0),(.16,.15),(.22,.2),(.2,.26),(0,.3)],14)
-        poly('floorw',[(-L/2,-1.36),(L/2,-1.36),(L/2,1.36),(-L/2,1.36)],[],lambda u,v:(u,1.13,v),flip=True)
-        for i in range(n):
-            x=-L/2+us[i]
-            for s in(-1,1):
-                for t in(-1,1): cbox('velvet',x+t*.62,1.62,s*.88,.42,.14,.92,.04);cbox('velvet',x+t*.86,2.05,s*.88,.12,.85,.92,.04);cbox('wood',x+t*.93,1.9,s*.88,.04,1.5,.96,.01);cbox('wood',x+t*.62,1.35,s*.88,.4,.42,.06,.01)
         for x in(-5.3,5.3):    # 대차
             for a in(-1,1):
-                for s in(-1,1): wheel('wheelr',x+a*.9,.42,s*.72,.42,9)
+                for s in(-1,1): wheel('iron',x+a*.9,.42,s*.72,.42,9)
                 cyl('steel',x+a*.9,.42,-.75,.05,1.5,10,axis='z')
             for s in(-1,1): box('black',x-1.3,.42,s*.92,x+1.3,.62,s*1.0,.02);[cyl('steel',x+a*.9,.42,s*.96-.05,.12,.12,12,axis='z') for a in(-1,1)];tube('steel',[(x-.3,.7,s*.96),(x+.3,.7,s*.96)],.07,8)
         for s in(-1,1): tube('iron',[(-3.6,.95,s*1.1),(-2.6,.45,s*1.1),(2.6,.45,s*1.1),(3.6,.95,s*1.1)],.03,6)
         cyl('black',-1.2,.6,.3,.22,2.4,16,axis='x')
-    with dyn('coachglow'):
+    with dyn('coachin'):   # 불 켜진 객차 안. 따로 따뜻한 빛을 받는다
+        surf('cream',lambda u,v:(-L/2+L*u,3.3+.5*math.sin(pi*v)**.8,1.42*math.cos(pi*v)),1,14,(16,4),flip=True)
+        poly('floorw',[(-L/2,-1.36),(L/2,-1.36),(L/2,1.36),(-L/2,1.36)],[],lambda u,v:(u,1.13,v),flip=True)
         for s in(-1,1):
-            for u in [2.55+i*(L-5.1)/(n-1) for i in range(n)]:
-                x=-L/2+u;emit('winglow',[(x-ww/2,2.05,s*1.39),(x+ww/2,2.05,s*1.39),(x+ww/2,3.12,s*1.39),(x-ww/2,3.12,s*1.39)],[(0,1,2,3) if s>0 else (3,2,1,0)],[[(0,0),(1,0),(1,1),(0,1)]])
+            a,b=((L/2,-L/2) if s>0 else (-L/2,L/2));zi=z-.062
+            wall('panel',a,s*zi,b,s*zi,1.13,3.35,0,ops)
+        for x in(-L/2+1.55,L/2-1.55): 
+            for f in(0,1): poly('panel',[(-1.36,1.13),(1.36,1.13),(1.36,3.6),(-1.36,3.6)],[[(-.36,1.14),(-.36,3.0),(.36,3.0),(.36,1.14)]],lambda u,v,x=x,f=f:(x+f*.02,v,u),flip=not f)
+        for i in range(n):
+            x=-L/2+us[i]
+            for s in(-1,1):
+                for t in(-1,1):
+                    cbox('velvet',x+t*.62,1.62,s*.88,.42,.14,.92,.04);cbox('velvet',x+t*.86,2.05,s*.88,.12,.85,.92,.04);cbox('wood',x+t*.93,1.9,s*.88,.04,1.5,.96,.01);cbox('wood',x+t*.62,1.35,s*.88,.4,.42,.06,.01)
+                    cbox('canvas',x+t*.80,2.33,s*.88,.02,.24,.5,.008)
+                    for f in(0,1): surf('velvet',lambda u,v,x=x,s=s,t=t:(x+t*(ww/2+.03-(.30-.13*math.exp(-((v-.38)/.16)**2))*u),2.04+1.06*v,s*(1.30+.022*math.sin(u*22))),16,10,(.3,1),flip=(f==0)==(s*t>0))
+                    cbox('gold',x+t*(ww/2-.07),2.44,s*1.30,.2,.025,.075,.008)
+                for f in(0,1): surf('velvet',lambda u,v,x=x,s=s:(x-ww/2-.03+(ww+.06)*u,2.98+.14*v-.03*abs(math.sin(u*pi*5))*(1-v),s*(1.32+.012*math.sin(u*70))),40,2,(1.3,.15),flip=(f==0)==(s>0))
+                cbox('woodd',x,1.98,s*1.02,.46,.035,.6,.01);cyl('gold',x,1.13,s*.95,.025,.85,10);cyl('gold',x,2.0,s*1.12,.045,.02,14);cyl('gold',x,2.02,s*1.12,.01,.1,8)
+    with dyn('coachglow'):
+        for i in range(n):
+            for s in(-1,1): lathe('lampglass',-L/2+us[i],2.11,s*1.12,[(.075,0),(.04,.10)],14);lathe('lampglass',-L/2+us[i],2.11,s*1.12,[(0,.0),(.074,.001)],14)
+        for s in(-1,1):
+            for u in(.75,L-.75): x=-L/2+u;emit('vglass',[(x-.3,2.1,s*1.40),(x+.3,2.1,s*1.40),(x+.3,2.95,s*1.40),(x-.3,2.95,s*1.40)],[(0,1,2,3) if s>0 else (3,2,1,0)],[[(0,0),(1,0),(1,1),(0,1)]])
         for u in [2.55+i*(L-5.1)/(n-1) for i in range(n)]: lathe('lampglass',-L/2+u,3.5,0,[(0,0),(.12,.04),(.14,.12),(.08,.2)],12)
     with dyn('dest'):   # 행선 두루마리 틀(객차 옆 가운데 위)
         cbox('black',0,0,0,2.3,.46,.1,.015);cbox('brass',0,.25,0,2.36,.03,.14,.006);cbox('brass',0,-.25,0,2.36,.03,.14,.006)

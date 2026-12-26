@@ -1,5 +1,23 @@
 from props import *
 # ───────── 대합실 x -24..24, z 0..26, 벽 12m, 둥근 천장 19m
+def palm(name,x,z):
+    """켄차야자 화분: 가운데 줄기에서 휘어 나온 잎대마다 가는 잎이 두 줄로 난다"""
+    rr=np.random.default_rng(int(abs(x*31+z*7)))
+    with dyn(name,x,0,z):
+        cyl('trim',0,.70,0,.43,.05,20)
+        for k in range(13):
+            a=k*2.4+rr.uniform(-.2,.2);up=k/12;l=.95-.35*up+rr.uniform(-.08,.08);h=1.0+.75*up;d=Vector((math.cos(a),0,math.sin(a)));sd=Vector((-math.sin(a),0,math.cos(a)))
+            P=lambda t:d*(l*(t**1.25)+.05)+Vector((0,.74+h*(1.75*t-.95*t**2.3),0));T=lambda t:(P(t+.02)-P(t)).normalized()
+            tube('leaf2',[tuple(P(i/9)) for i in range(10)],.0085,5)
+            for i in range(17):
+                t=.30+.70*i/16;p=P(min(t,.985));f=T(min(t,.96));L=.40*math.sin(pi*min(1,.18+.80*(i/16)))**.7+.05
+                for s in(-1,1):
+                    q=(sd*s*(.85-.45*i/16)+f*(.45+.6*i/16)).normalized();g=.10+.25*L+rr.uniform(-.03,.05);nn=q.cross(f).normalized();w=q.cross(Vector((0,1,0))).normalized()
+                    pt=lambda u:p+q*(L*u)+Vector((0,-g*u*u*L*2+.05*u,0));V=[];F=[]
+                    for u,ww in((0,.006),(.3,.021),(.65,.017),(1,.001)): c=pt(u);V+=[tuple(c-w*ww+Vector((0,.35*ww,0))),tuple(c),tuple(c+w*ww+Vector((0,.35*ww,0)))]
+                    for j in range(3):
+                        for e in(0,1): o=(j*3+e,j*3+e+1,j*3+e+4,j*3+e+3);F+=[o,o[::-1]]
+                    emit('leaf',V,F,boxuv(V,F))
 def hall():
     W.zone='hall';W.kind='lm'
     CX=13;A=13;B=7;Y0=12
@@ -211,14 +229,7 @@ def hall():
     for x,z in((-22.8,1.3),(22.8,.9),(-19.6,20.9),(19.6,20.9)):
         with kind('vx'):
             lathe('stone',x,0,z,[(.3,0),(.32,.08),(.26,.14),(.38,.5),(.46,.72),(.5,.76),(.48,.82),(.42,.8),(0,.74)],20)
-            for k in range(11):
-                a=k*2.4;l=.7+.25*(k%3);h=1.2+.25*(k%4);P=[(x+math.cos(a)*l*t,.75+h*t*(1.6-t*.95),z+math.sin(a)*l*t) for t in [i/6 for i in range(7)]]
-                sd=Vector((-math.sin(a),0,math.cos(a)));V=[];F=[]
-                for i,p in enumerate(P):
-                    w=.16*math.sin(pi*min(1,(i+.6)/6.6));V+=[tuple(Vector(p)-sd*w),(p[0],p[1]+.03,p[2]),tuple(Vector(p)+sd*w)]
-                for i in range(6):
-                    for j in(0,1): q=(i*3+j,i*3+j+1,i*3+j+4,i*3+j+3);F+=[q[::-1],q]
-                emit('leaf',V,F,boxuv(V,F))
+        palm(f'plant{x:.0f}{z:.0f}',x,z)
         W.col.append({'t':'c','x':x,'z':z,'r':.45,'y0':0,'y1':1})
     with at(17.6,0,19.4,pi),kind('vx'):   # 업라이트 피아노
         cbox('lacq',0,.62,-.1,1.52,1.24,.42,.015,False);cbox('lacq',0,1.27,-.1,1.58,.05,.48,.012,False);cbox('lacq',0,.66,.28,1.5,.09,.36,.012,False)
