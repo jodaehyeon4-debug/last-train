@@ -12,7 +12,13 @@ for(let seed=1;seed<=3000;seed++){const g=new Game(seed,an),P=g.P,S=()=>g.S;g.jo
  for(let i=0;i<4;i++)while(g.S.val[i]!=P.valSol[i])A('val',{i,d:P.valSol[i]-g.S.val[i]});while(g.S.coal<g.need()){A('coal');A('stoke')}A('ignite');chk(g.S.fire,'fire');
  const tgt=a=>{let n=0;const nr=x=>((x+180)%360+360)%360-180;while(n++<4000){const e=nr(a-g.S.tab);if(Math.abs(e)<.6&&Math.abs(g.tw)<.2)break;if(Math.abs(e)>Math.abs(g.tw)*.42+.5)A('push',{d:e});else delete g.push.a;g.tick(.05)}A('tlock')};
  tgt(-60);chk(g.S.lock,'lock');A('drive');T(8);chk(g.S.loco=='table','table');A('tlock');tgt(0);A('drive');T(27);chk(g.S.loco=='plat','plat '+g.S.loco);
- for(const i of P.mel)A('bell',{i});chk(g.S.bellok,'bell');A('take',{k:'crank'});A('fit');while(DEST[g.S.dest]!='그믐')A('dest',{d:1});A('destset');chk(g.S.destok,'dest');A('take',{k:'can'});A('slotmail');chk(g.S.permit,'permit');chk(g.open()[0]=='board','board');A('board');chk(!g.S.end,'voice');T(18);A('board');chk(g.S.end,'end');
+ for(const i of P.mel)A('bell',{i});chk(g.S.bellok,'bell');A('take',{k:'crank'});A('fit');while(DEST[g.S.dest]!='그믐')A('dest',{d:1});A('destset');chk(g.S.destok,'dest');A('take',{k:'can'});chk(!g.S.hold.a&&g.open().join()=='mail','우편 통이 너무 이르다');T(4);A('take',{k:'can'});A('slotmail');chk(g.S.permit,'permit');chk(g.open()[0]=='board','board');A('board');chk(!g.S.end,'voice');T(18);A('board');chk(g.S.end,'end');
  // 건너뛰기만으로도 끝나는지
  if(seed<200){const k=new Game(seed,an);k.join('a','a',0,0);let n=0;while(n++<40){const o=k.open()[0];if(o=='board')break;k.act('a',{t:'solve',q:o});for(let i=0;i<600;i++)k.tick(.05)}k.act('a',{t:'board',p:[0,0,0]});chk(k.S.end,'skip')}}
+// 이상한 입력, 여럿일 때의 건너뛰기와 태우기, 칸 바꿔 들기
+{const g=new Game(5,an);g.join('a','a',0,0);g.join('b','b',1,1);const A=(p,t,o={})=>g.act(p,{t,p:[0,0,0],...o}),chk=(c,m)=>{if(!c){bad++;console.log('추가',m)}},T=s=>{for(let i=0;i<s*20;i++)g.tick(.05)};
+for(const x of[null,5,'x',{t:'take',k:['bag0']},{t:'take',k:{}},{t:'drop',p:[1e9,0,0]},{t:'drop',p:'abc'},{t:'note',n:{}},{t:'hint',q:[1]},{t:'lev',i:NaN},{t:'dest',d:'x'}])g.act('a',x);for(let i=0;i<500;i++)A('a','note',{n:'zz'+i});chk(!g.S.hold.a&&g.S.notes.length==0,'입력');
+A('a','solve',{q:'lights'});A('a','solve',{q:'lights'});chk(!g.S.power,'혼자 건너뜀');A('b','solve',{q:'lights'});chk(g.S.power,'둘이 건너뜀');for(const p of'aaa')A(p,'hint',{q:'code'});chk(g.S.hint.code==2,'답 보기 동의');A('b','hint',{q:'code'});chk(g.S.hint.code==3,'답 보기');
+for(const q of['code'])for(const p of'ab')A(p,'solve',{q});A('a','take',{k:'let0'});A('a','slot',{i:3});A('a','take',{k:'let1'});A('a','slot',{i:3});chk(g.S.hold.a=='let0'&&g.S.let[1].s==3&&g.S.let[0].s==-1,'편지 바꾸기');
+let n=0;while(n++<40&&g.open()[0]!='board'){const q=g.open()[0];for(const p of'ab')A(p,'solve',{q});T(30)}T(18);A('a','board');T(100);chk(!g.S.end,'둘 중 하나로 떠남');T(90);chk(g.S.end,'3분 뒤');}
 console.log('bad',bad,'지렛대 최소 수',steps);

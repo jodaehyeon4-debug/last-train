@@ -1,0 +1,6 @@
+// 첫 화면과 창을 여러 크기로 찍는다: out/u*.jpg
+import {B,page,step} from './t.mjs';import fs from 'fs';const b=await B();let i=0;const sv=fs.readFileSync('out/save4.json','utf8');
+const sh=async p=>{await p.evaluate(()=>app.frame(.016));await p.waitForTimeout(250);await p.screenshot({path:`out/u${i++}.jpg`,type:'jpeg',quality:86})};
+for(const [q,vp] of [['?nodraw&q=1',{width:1366,height:768}],['?nodraw&q=1&touch',{width:740,height:360}],['?nodraw&q=0&touch',{width:390,height:800}]]){const p=await page(b,q,vp);await sh(p);await p.evaluate(()=>app.ui.openMe());await sh(p);await p.evaluate(()=>{app.ui.close();app.ui.openNet()});await sh(p);await p.evaluate(()=>app.ui.close());
+await p.evaluate(s=>{localStorage.setItem('lasttrain.save',s);app.resume();app.ui.fadeE.style.display='none'},sv);await step(p,1);await p.evaluate(()=>{app.act({t:'take',k:'los0'});app.pos.set(19.8,0,7);app.yaw=2.6;app.pit=0});await step(p,.1);await sh(p);await p.evaluate(()=>app.ui.doc('memo'));await sh(p);await p.evaluate(()=>app.ui.doc('map'));await sh(p);await p.evaluate(()=>{app.ui.close();app.code='4821';app.ui.menu()});await sh(p);await p.evaluate(()=>app.ui.book('goal'));await sh(p);await p.close()}
+await b.close();

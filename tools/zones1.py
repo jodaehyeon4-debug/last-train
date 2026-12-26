@@ -4,7 +4,7 @@ def palm(name,x,z):
     """켄차야자 화분: 가운데 줄기에서 휘어 나온 잎대마다 가는 잎이 두 줄로 난다"""
     rr=np.random.default_rng(int(abs(x*31+z*7)))
     with dyn(name,x,0,z):
-        cyl('trim',0,.70,0,.43,.05,20)
+        lathe('stone',0,0,0,[(.33,0),(.35,.03),(.345,.075),(.30,.11),(.29,.145),(.33,.2),(.395,.42),(.45,.62),(.475,.72),(.515,.755),(.525,.79),(.515,.835),(.49,.85),(.465,.84),(.455,.80)],56);cyl('coal',0,.78,0,.46,.03,40)
         for k in range(13):
             a=k*2.4+rr.uniform(-.2,.2);up=k/12;l=.95-.35*up+rr.uniform(-.08,.08);h=1.0+.75*up;d=Vector((math.cos(a),0,math.sin(a)));sd=Vector((-math.sin(a),0,math.cos(a)))
             P=lambda t:d*(l*(t**1.25)+.05)+Vector((0,.74+h*(1.75*t-.95*t**2.3),0));T=lambda t:(P(t+.02)-P(t)).normalized()

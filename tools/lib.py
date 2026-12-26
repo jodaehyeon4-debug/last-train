@@ -109,6 +109,7 @@ def lathe(m,x,y,z,prof,n=20,a0=0,a1=2*pi,axis='y',us=1):
             if prof[i][0]<1e-6: F.append((a,d,c));UV.append([(u0,L[i]),(u0,L[i+1]),(u1,L[i+1])])
             elif prof[i+1][0]<1e-6: F.append((a,d,b));UV.append([(u0,L[i]),(u0,L[i+1]),(u1,L[i])])
             else: F.append((a,d,c,b));UV.append([(u0,L[i]),(u0,L[i+1]),(u1,L[i+1]),(u1,L[i])])
+    if axis=='x': F=[f[:1]+f[:0:-1] for f in F];UV=[q[:1]+q[:0:-1] for q in UV]   # x축으로 눕히면 앞뒷면이 뒤집힌다
     emit(m,V,F,UV)
 def cyl(m,x,y,z,r,h,n=20,axis='y',bev=0,r2=None,col=False):
     r2=r if r2 is None else r2

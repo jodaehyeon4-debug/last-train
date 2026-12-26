@@ -23,7 +23,11 @@ node tools/tut.mjs         # 튜토리얼 끝까지 해 보기
 node tools/pas.mjs         # 잠든 손님 여섯을 깨우고 승강장으로 나오는지
 python3 tools/music/waltz.py   # 음악 다섯 곡 다시 굽기 (fluidsynth, ffmpeg, FluidR3 GM)
 node tools/mp.mjs         # 세 명 접속 시험(peer 필요)
+node tools/back.mjs       # 방장 기기가 잠들었다 돌아왔을 때
+node tools/ui3.mjs        # 첫 화면과 창을 여러 크기로 찍기
 ```
+
+사람은 `tools/people/conv.py`, 스캔한 물건은 `tools/people/obj.py`로 바꿉니다. 움직이는 물건만 고쳤으면 `BAKE=0`으로 `run.py bake.py`를 돌리면 빛을 다시 굽지 않습니다.
 
 역 모형은 블렌더 파이썬(`bpy`)으로 만듭니다: `tools/get.py`(재질 받기), `tools/mats.py`, `tools/run.py bake.py`, `tools/lm.py`.
 
@@ -33,7 +37,8 @@ node tools/mp.mjs         # 세 명 접속 시험(peer 필요)
 
 - 재질 사진: [Poly Haven](https://polyhaven.com) CC0
 - 음악에 쓴 악기 소리: FluidR3 GM (Frank Wen 외) MIT
-- 사람 모형과 움직임: [Quaternius](https://quaternius.com) CC0
+- 사람 모형과 움직임: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) MIT (`static/assets/p/LICENSE.txt`). 옷 색을 바꾸고 웹에 맞게 줄였습니다.
+- 강아지와 코끼리 인형, 도시락 가방: Google Scanned Objects (Google Research) [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 다각형 수를 줄였습니다. 회중시계: Poly Haven CC0
 - 글꼴: 고운바탕, 송명, Noto Sans KR (SIL OFL 1.1)
 - three.js, PeerJS (MIT)
 - 역, 기관차, 퍼즐, 이야기, 음악, 소리는 새로 만들었습니다. 나오는 역과 사람은 모두 지어낸 것입니다.

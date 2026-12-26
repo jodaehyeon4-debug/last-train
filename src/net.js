@@ -14,7 +14,7 @@ export class Host {
   constructor(code, cb, once) { this.cb = cb; this.cs = []; this.code = code; this.once = once; this.open(); this.iv = setInterval(() => { const t = Date.now(); for (const k of [...this.cs]) { tx(k.c, { t: 'k' }); if (t - k.seen > 14000) { try { k.c.close(); } catch { } this.drop(k); } } }, 3000); }
   open() {
     const p = this.peer = new Peer(PRE + this.code, opt()); p.on('open', () => { if (!this.ready) { this.ready = 1; this.cb.ready(this.code); } });
-    p.on('error', e => { if (this.dead) return; if (e.type == 'unavailable-id') { p.destroy(); if (this.once) { this.close(); this.cb.taken(); } else { this.code = newCode(); this.open(); } } else if (e.type != 'peer-unavailable' && !this.ready) { this.close(); this.cb.error(e.type); } });
+    p.on('error', e => { if (this.dead) return; if (e.type == 'unavailable-id' && this.ready) { if (!this.cs.length) { this.close(); this.cb.stolen?.(); } } else if (e.type == 'unavailable-id') { p.destroy(); if (this.once) { this.close(); this.cb.taken(); } else { this.code = newCode(); this.open(); } } else if (e.type != 'peer-unavailable' && !this.ready) { this.close(); this.cb.error(e.type); } });
     p.on('disconnected', () => setTimeout(() => { if (!p.destroyed && !this.dead) try { p.reconnect(); } catch { } }, 1500));
     p.on('connection', c => { let on = 0; c.on('open', () => { if (on) return; on = 1; const k = { c, id: null, seen: Date.now() }; this.cs.push(k); fast(c, o => { k.seen = Date.now(); this.cb.fast(k, o); }); rx(c, o => { k.seen = Date.now(); if (o.t != 'k') this.cb.msg(k, o); }); c.on('close', () => this.drop(k)); c.on('error', () => this.drop(k)); c.on('iceStateChanged', s => { if (s == 'failed' || s == 'closed') this.drop(k); }); }); });
   }
