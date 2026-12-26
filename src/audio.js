@@ -1,4 +1,5 @@
 // 소리: 파일 없이 그 자리에서 만든다
+import { get } from './get.js';
 let C, out, rev, revG, mus, amb, noiseB, lis = [0, 0, 0], yaw = 0, vol = { m: .55, s: .9 };
 const now = () => C.currentTime;
 export function init() {
@@ -38,7 +39,7 @@ const TH = [[76, 0, 74, 72, 0, 71, 72, 0], [69, 0, 0, 72, 0, 77, 76, 0], [74, 0,
 const SONG = { dark: 75.7895, hall: 77.1429, platform: 83.4783, letter: 77.8378, ending: 96 }, MOOD = ['dark', 'hall', 'platform', 'ending', 'letter'], trk = { on: null, buf: {}, bad: 0 };
 export const track = () => trk.on?.n;
 function music() {
-  const load = n => trk.buf[n] ||= fetch('assets/m/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, x) => C.decodeAudioData(b, y, x))); let want = '';
+  const load = n => trk.buf[n] ||= get('assets/m/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => new Promise((y, x) => C.decodeAudioData(b, y, x))); let want = '';
   const tick = async () => {
     const n = MOOD[mood.v] || 'hall'; if (n == want || C.state != 'running') return; want = n; let b; try { b = await load(n); } catch { if (!trk.bad && !trk.on) { trk.bad = 1; synth(); } else if (!trk.bad) { delete trk.buf[n]; setTimeout(() => want = '', 9000); } return; } if (want != n || trk.on?.n == n) return;
     const t = now(), o = trk.on, up = o ? n == 'ending' ? 1.2 : 2.6 : 1.5; if (o) { o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + up); o.s.stop(t + up + .1); }

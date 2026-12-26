@@ -1,10 +1,11 @@
 // 사람: Microsoft Rocketbox(MIT) 모형. tools/people/conv.py가 만든 묶음을 읽는다
 import * as T from 'three';
+import { get } from './get.js';
 import { mkMat, Z, zoneAt, sampleAmb } from './world.js';
 const V3 = T.Vector3, Qn = T.Quaternion, D = 'assets/p/';
 export const PLAYERS = ['m1', 'f1', 'm2', 'f2', 'm3', 'f3'];
 const FEM = { f1: 1, f2: 1, f3: 1, s0: 1, s1: 1, s3: 1, ian: 1 }, L = {}, TL = new T.TextureLoader(); let MV;
-async function bin(u) { const r = await fetch(u); if (!r.ok) throw Error(u); const raw = new Uint8Array(await r.arrayBuffer()), ab = raw[0] == 0x1f && raw[1] == 0x8b ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : raw.buffer, n = new DataView(ab).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))); return { H, at: (k, C) => new C(ab, 4 + n + H[k][0], H[k][1]) }; }
+async function bin(u) { const r = await get(u); const raw = new Uint8Array(await r.arrayBuffer()), ab = raw[0] == 0x1f && raw[1] == 0x8b ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : raw.buffer, n = new DataView(ab).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))); return { H, at: (k, C) => new C(ab, 4 + n + H[k][0], H[k][1]) }; }
 const id = n => n.replace(/ /g, '');
 // 움직임 묶음
 const ARMS = ['LClavicle', 'LUpperArm', 'LForearm', 'LHand', 'RClavicle', 'RUpperArm', 'RForearm', 'RHand'];

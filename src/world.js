@@ -1,5 +1,6 @@
 // 모형 묶음 읽기와 재질
 import * as T from 'three';
+import { get } from './get.js';
 import CUBEUV from 'three/src/renderers/shaders/ShaderChunk/cube_uv_reflection_fragment.glsl.js';
 import MATS from '../out/mats.json';
 export const V3 = T.Vector3;
@@ -119,7 +120,6 @@ void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);float f=pow(1.-a
   mt.userData.k = mt.uniforms.k; return mt;
 }
 export async function loadWorld(onp) {
-  const get = async (u) => { const r = await fetch(u); if (!r.ok) throw Error(u); return r; };
   let ab; { const r = await get('assets/world.bin'); const raw = new Uint8Array(await r.arrayBuffer()); ab = raw[0] == 0x1f && raw[1] == 0x8b ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : raw.buffer; }
   onp?.(.3); const n = new DataView(ab).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))); let b = 4 + n; b += (4 - b % 4) % 4;
   const W = { H, zone: {}, dyn: {}, scene: new T.Scene(), dscene: new T.Scene(), glass: [], lampMat: {} }; for (const z of ZONES) { W.zone[z] = new T.Group(); W.zone[z].name = z; W.scene.add(W.zone[z]); }
